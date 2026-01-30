@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมเปิดแผ่นป้ายทายภาพ BY DOTJOR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #222;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px black;
+        }
+
+        .game-stage {
+            position: relative;
+            width: 95vw;             
+            max-width: 1400px;       
+            aspect-ratio: 16 / 9;    
+            background-color: #000;
+            border: 8px solid #fff;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        .tile {
+            background-color: #f1c40f;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5vw; 
+            font-weight: bold;
+            color: #d35400;
+            cursor: pointer;
+            transition: opacity 0.4s ease, transform 0.2s;
+            user-select: none;
+            background-image: linear-gradient(135deg, #f1c40f 25%, #f39c12 25%, #f39c12 50%, #f1c40f 50%, #f1c40f 75%, #f39c12 75%, #f39c12 100%);
+            background-size: 50px 50px;
+        }
+
+        .tile:hover {
+            filter: brightness(1.1);
+            z-index: 2;
+        }
+
+        .tile.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between; 
+            width: 95vw;
+            max-width: 1400px;
+            padding: 0 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 24px;
+            font-family: 'Kanit', sans-serif;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #2980b9;
+            transition: transform 0.1s;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        button.reset {
+            background-color: #e74c3c;
+            box-shadow: 0 5px 0 #c0392b;
+        }
+
+        button.next {
+            background-color: #27ae60;
+            box-shadow: 0 5px 0 #219150;
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="game-stage" id="gameStage">
+        <div class="grid-overlay" id="gridOverlay">
+            </div>
+    </div>
+
+    <div class="controls">
+        <button class="reset" onclick="resetCurrentLevel()">
+            <span>↺</span> ปิดป้ายใหม่
+        </button>
+        
+        <button class="next" onclick="nextImage()">
+            ภาพถัดไป <span>▶</span>
+        </button>
+    </div>
+
+    <script>
+        const gameStage = document.getElementById('gameStage');
+        const gridOverlay = document.getElementById('gridOverlay');
+        const images = [
+             "https://picsum.photos/id/10/1600/900", //https://img5.pic.in.th/file/secure-sv1/dFQROr7oWzulq5Fa6rMmDtRU5yf4TCR1SoxZo4aam7sKYLsvgigcoiBCo1Iz21NODgS.jpg
+            "https://picsum.photos/id/15/1600/900",
+            "https://picsum.photos/id/28/1600/900",
+            "https://picsum.photos/id/56/1600/900",
+            "https://picsum.photos/id/88/1600/900"
+        ];
+
+        let currentImageIndex = 0;
+
+        function createTiles() {
+            gridOverlay.innerHTML = '';
+            for (let i = 1; i <= 12; i++) {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                tile.textContent = i;
+                
+                tile.addEventListener('click', () => {
+                    tile.classList.add('hidden');
+                });
+
+                gridOverlay.appendChild(tile);
+            }
+        }
+
+        function loadLevel() {
+            gameStage.style.backgroundImage = `url('${images[currentImageIndex]}')`;
+            createTiles();
+        }
+
+        function nextImage() {
+            currentImageIndex++;
+            if (currentImageIndex >= images.length) {
+                currentImageIndex = 0;
+            }
+            loadLevel();
+        }
+
+        function resetCurrentLevel() {
+            const tiles = document.querySelectorAll('.tile');
+            tiles.forEach(tile => tile.classList.remove('hidden'));
+        }
+
+        loadLevel();
+    </script>
+</body>
+</html>
